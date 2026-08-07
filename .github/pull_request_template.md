@@ -1,8 +1,3 @@
-<!--
-  Título do PR no padrão do handbook:
-  feat(challenge-backend-001): service orders api [Seu Nome]
--->
-
 ## Qual desafio
 
 <!-- Marque um -->
@@ -25,11 +20,12 @@
   jeito de isolar a camada de dados. E o que você trocaria se tivesse mais tempo.
 -->
 
-## Bibliotecas adicionadas
+## Escolhas que eu quis justificar
 
 <!--
   Repita aqui a tabela do README do projeto, ou aponte o link direto para ela.
-  Lembre: a coluna de contras é a que mais pesa.
+  Justifique o que você considera importante justificar — não a lista inteira
+  do package.json. Lembre: a coluna de contras é a que mais pesa.
 -->
 
 | Biblioteca | Por que entrou | Prós | Contras | Alternativa que descartei |
@@ -54,10 +50,6 @@
 ## Checklist
 
 - [ ] README do projeto explica como rodar do zero, sem eu por perto
-- [ ] Tabela de bibliotecas preenchida, com contras e alternativas descartadas
+- [ ] As escolhas que eu quis justificar estão justificadas, com contras e alternativas
 - [ ] Testes passando
-- [ ] `npx biome check` limpo
-- [ ] Nenhum `any` no código
-- [ ] `.env.example` commitado, `.env` não
-- [ ] Commits em Conventional Commits, em inglês, no imperativo
 - [ ] Reli o meu próprio diff

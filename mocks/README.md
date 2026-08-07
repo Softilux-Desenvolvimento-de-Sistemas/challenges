@@ -153,7 +153,7 @@ Também tem, de propósito: OS sem técnico, OS sem itens, OS sem agendamento, O
 
 ## Como consumir
 
-Fica a seu critério — e a escolha entra na tabela de bibliotecas do seu README:
+Fica a seu critério:
 
 - **Backend** — importar os JSON num seed e popular a persistência que você escolher
 - **Frontend** — importar direto, servir via Route Handler do Next, ou interceptar com MSW

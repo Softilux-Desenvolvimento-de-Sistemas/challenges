@@ -1,6 +1,5 @@
 # challenge-frontend-002 — Painel de Ordens de Serviço
 
-[![Handbook](https://img.shields.io/badge/📖_Handbook-1E6FEB?style=flat-square)](https://github.com/Softilux-Desenvolvimento-de-Sistemas/.github/blob/main/devs/README.md)
 [![Regras gerais](https://img.shields.io/badge/📋_Regras_gerais-555?style=flat-square)](../README.md)
 [![Contrato de dados](https://img.shields.io/badge/🗂_Contrato_de_dados-555?style=flat-square)](../mocks)
 
@@ -63,7 +62,7 @@ A tela principal. É onde a pessoa passa o dia.
 
 ### Origem dos dados
 
-Não existe API neste desafio. Você consome [`mocks/`](../mocks) — e **como** é escolha sua, que entra na tabela de bibliotecas:
+Não existe API neste desafio. Você consome [`mocks/`](../mocks) — e **como** é escolha sua:
 
 - Route Handlers do Next servindo os JSON como se fossem uma API
 - MSW interceptando as requisições
@@ -128,7 +127,7 @@ Layout limpo e consistente. Espaçamento previsível, hierarquia clara, alinhame
 
 **Não estamos avaliando design.** Estamos avaliando se a informação está organizada para quem usa isso 200 vezes por dia — densidade adequada, o que importa em primeiro lugar, nada de scroll para ver o essencial.
 
-Biblioteca de componentes (shadcn/ui, Radix, Mantine, o que for) é bem-vinda. Vai para a tabela como qualquer outra — incluindo os contras.
+Biblioteca de componentes (shadcn/ui, Radix, Mantine, o que for) é bem-vinda.
 
 ---
 
@@ -142,10 +141,8 @@ Biblioteca de componentes (shadcn/ui, Radix, Mantine, o que for) é bem-vinda. V
 - [ ] Checklist de acessibilidade cumprida
 - [ ] Funciona em 375px
 - [ ] Camada de dados isolada
-- [ ] Nenhum `any` no código
-- [ ] `npx biome check` limpo
-- [ ] Tabela de bibliotecas preenchida no README do projeto
-- [ ] Playwright passando em `npx playwright test`
+- [ ] Decisões justificadas no README do projeto
+- [ ] Playwright passando
 
 ---
 
@@ -172,11 +169,9 @@ Só depois que tudo acima estiver pronto.
 challenge-frontend-002/
 ├── README.md          ← este enunciado, não apague
 └── web/
-    ├── README.md      ← o SEU: setup, decisões, tabela de bibliotecas, suposições
+    ├── README.md      ← o SEU: setup, decisões, justificativas, suposições
     ├── package.json
-    ├── biome.json
     ├── playwright.config.ts
-    ├── .env.example
     ├── src/
     └── e2e/
 ```

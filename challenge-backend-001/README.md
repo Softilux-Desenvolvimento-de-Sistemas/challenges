@@ -1,6 +1,5 @@
 # challenge-backend-001 — API de Ordens de Serviço
 
-[![Handbook](https://img.shields.io/badge/📖_Handbook-1E6FEB?style=flat-square)](https://github.com/Softilux-Desenvolvimento-de-Sistemas/.github/blob/main/devs/README.md)
 [![Regras gerais](https://img.shields.io/badge/📋_Regras_gerais-555?style=flat-square)](../README.md)
 [![Contrato de dados](https://img.shields.io/badge/🗂_Contrato_de_dados-555?style=flat-square)](../mocks)
 
@@ -91,7 +90,7 @@ Escolha um formato de erro e use o mesmo em toda a API.
 
 ### Validação
 
-Toda entrada externa é validada — regra do handbook. Query params inclusive: `?page=abacaxi` não pode derrubar nada.
+Query params inclusive: `?page=abacaxi` não pode derrubar nada.
 
 Nunca aceite do cliente: `id`, `code`, `totalInCents`, `closedAt`. São do servidor.
 
@@ -138,10 +137,8 @@ Não queremos porcentagem. Queremos que **cada regra da tabela `R1`–`R9` tenha
 - [ ] Todas as regras `R1`–`R9` implementadas e testadas
 - [ ] Erro de negócio com status e corpo padronizados
 - [ ] Toda entrada validada, incluindo query params
-- [ ] Nenhum `any` no código
-- [ ] `npx biome check` limpo
-- [ ] Tabela de bibliotecas preenchida no README do projeto
-- [ ] Testes passando em `npm run test:run`
+- [ ] Decisões justificadas no README do projeto
+- [ ] Testes passando
 
 ---
 
@@ -168,10 +165,8 @@ Só depois que tudo acima estiver pronto. Vale mais **nada** do que um bônus co
 challenge-backend-001/
 ├── README.md          ← este enunciado, não apague
 └── api/
-    ├── README.md      ← o SEU: setup, decisões, tabela de bibliotecas, suposições
+    ├── README.md      ← o SEU: setup, decisões, justificativas, suposições
     ├── package.json
-    ├── biome.json
     ├── vitest.config.ts
-    ├── .env.example
     └── src/
 ```

@@ -1,6 +1,5 @@
 # challenge-fullstack-003 — Ordens de Serviço ponta a ponta
 
-[![Handbook](https://img.shields.io/badge/📖_Handbook-1E6FEB?style=flat-square)](https://github.com/Softilux-Desenvolvimento-de-Sistemas/.github/blob/main/devs/README.md)
 [![Regras gerais](https://img.shields.io/badge/📋_Regras_gerais-555?style=flat-square)](../README.md)
 [![Contrato de dados](https://img.shields.io/badge/🗂_Contrato_de_dados-555?style=flat-square)](../mocks)
 
@@ -91,7 +90,7 @@ Trate também os dois casos que sempre esquecem: **API fora do ar** e **resposta
 
 ### 3. Sobe com um comando
 
-Alguém clona o seu fork e precisa ter as duas pontas rodando seguindo o README. Um comando na raiz que sobe API e web, ou dois comandos documentados em ordem clara. Portas fixas e documentadas. `.env.example` nas duas pontas.
+Alguém clona o seu fork e precisa ter as duas pontas rodando seguindo o README. Um comando na raiz que sobe API e web, ou dois comandos documentados em ordem clara. Portas fixas e documentadas.
 
 Se depende de Docker, o `docker-compose.yml` está commitado e funciona.
 
@@ -133,9 +132,7 @@ Se depende de Docker, o `docker-compose.yml` está commitado e funciona.
 - [ ] Filtro e busca na URL, sobrevivendo a reload
 - [ ] Loading, vazio e erro tratados
 - [ ] Funciona em 375px
-- [ ] Nenhum `any` em nenhuma das pontas
-- [ ] `npx biome check` limpo nos dois projetos
-- [ ] Tabela de bibliotecas preenchida (uma por ponta, ou uma só marcando onde cada lib entra)
+- [ ] Decisões justificadas no README do projeto
 - [ ] Vitest e Playwright passando
 
 ---
@@ -175,7 +172,7 @@ challenge-fullstack-003/
     └── (shared/, packages/, docker-compose.yml… conforme a sua escolha)
 ```
 
-O `app/README.md` é o ponto de entrada: alguém que abre o seu PR lê esse arquivo primeiro. READMEs adicionais em `api/` e `web/` são bem-vindos, mas a visão geral e a tabela de bibliotecas moram na raiz do projeto.
+O `app/README.md` é o ponto de entrada: alguém que abre o seu PR lê esse arquivo primeiro. READMEs adicionais em `api/` e `web/` são bem-vindos, mas a visão geral e as justificativas moram na raiz do projeto.
 
 > [!TIP]
-> Se optar por monorepo com workspaces, isso é uma decisão de ferramenta — vai para a tabela de bibliotecas com prós e contras, como qualquer outra.
+> Monorepo com workspaces é uma decisão de ferramenta como qualquer outra, com custo próprio. Se você acha que ela merece justificativa, justifique.
