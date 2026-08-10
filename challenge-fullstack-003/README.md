@@ -1,145 +1,162 @@
 # challenge-fullstack-003 — Ordens de Serviço ponta a ponta
 
 [![Regras gerais](https://img.shields.io/badge/📋_Regras_gerais-555?style=flat-square)](../README.md)
-[![Contrato de dados](https://img.shields.io/badge/🗂_Contrato_de_dados-555?style=flat-square)](../mocks)
+[![Contrato de dados](https://img.shields.io/badge/🗂_Contrato_de_dados-555?style=flat-square)](../CONTRATO.md)
+[![Ambiente de desenvolvimento](https://img.shields.io/badge/🐳_Ambiente_e_Docker-555?style=flat-square)](https://github.com/Softilux-Desenvolvimento-de-Sistemas/.github/blob/main/devs/onboarding/dev-environment.md)
 
-> Leia primeiro as [regras gerais](../README.md) e o [contrato de dados](../mocks/README.md). O que está aqui é só o que é específico deste desafio.
+> Leia primeiro as [regras gerais](../README.md) e o [contrato de dados](../CONTRATO.md). Aqui está só o que é específico deste desafio.
 
-**Foco:** Mini-API + Web + a costura entre os dois · Testes dos dois lados · Documentação
-**Stack obrigatória:** NestJS (latest) · Next.js (latest, App Router) · TypeScript `strict` · Tailwind CSS
-**Tempo de referência:** 10 a 14 horas. Se estourar muito isso, corte escopo e escreva o que cortou.
+**Foco:** uma API, um front e os dois conversando
+**Stack obrigatória:** NestJS · Next.js (App Router) · TypeScript `strict` · Tailwind · Postgres no Docker
+**Tempo de referência:** 8 a 12 horas. Se estourar muito, corte escopo e escreva o que cortou.
 
 ---
 
-## Contexto
+## O que você entrega
 
-Mesmo domínio dos outros dois desafios: a empresa de manutenção descrita em [`mocks/`](../mocks/README.md), a planilha compartilhada, a pessoa do atendimento com Ctrl+F.
+Um projeto em que alguém clona o seu fork, segue o seu README e consegue **usar** o painel de ordens de serviço da empresa de manutenção descrita no [contrato](../CONTRATO.md):
 
-A diferença aqui é o **escopo por ponta**: cada lado é menor do que nos desafios dedicados, porque o que estamos avaliando é o que acontece **entre** eles.
+- abrir a lista de OS, buscar e filtrar
+- abrir uma OS e ver os itens e o total
+- criar uma OS
+- mudar o status de uma OS e adicionar item
+- tentar uma mudança de status que o negócio proíbe e **ler na tela, em português, por que não deu**
+
+O front conversa com a **sua** API, e a API guarda os dados no **Postgres** — não em mock, não em memória.
+
+Você não está sendo avaliado por quantidade de tela nem de endpoint. Está sendo avaliado por como constrói uma API, como constrói um front e como liga os dois.
+
+---
+
+## O caminho, em ordem
+
+### Passo 1 — Deixe a máquina pronta e suba o banco
+
+Node e Docker instalados, seguindo o handbook: **[Ambiente de desenvolvimento](https://github.com/Softilux-Desenvolvimento-de-Sistemas/.github/blob/main/devs/onboarding/dev-environment.md)** ([Windows + WSL2](https://github.com/Softilux-Desenvolvimento-de-Sistemas/.github/blob/main/devs/onboarding/dev-environment.md#8-docker) · [macOS](https://github.com/Softilux-Desenvolvimento-de-Sistemas/.github/blob/main/devs/onboarding/dev-environment.md#5-docker)). É o mesmo ambiente que a gente usa no dia a dia — se você nunca subiu um serviço com Docker, é aqui que aprende o básico.
+
+```bash
+cd infra                   # na raiz do repositório
+docker compose up -d       # sobe o Postgres já com dado dentro
+docker compose ps          # espere aparecer healthy
+```
+
+```
+DATABASE_URL=postgresql://softilux:softilux@localhost:5432/service_orders
+```
+
+**Isto a gente dá pronto para você:** o [`docker-compose.yml`](../infra/docker-compose.yml) comentado, o schema e o seed com os 34 registros do contrato e os IDs originais ([`infra/initdb/`](../infra/initdb)). Não precisa escrever migration nem seed.
+
+As quatro tabelas:
+
+| Tabela | O que guarda |
+|---|---|
+| `customers` | Os 8 clientes |
+| `technicians` | Os 6 técnicos |
+| `service_orders` | As 20 OS, sem os itens |
+| `service_order_items` | Os itens de cada OS |
 
 > [!IMPORTANT]
-> Este não é o desafio de backend somado ao de frontend. Se você fizer as duas pontas completas e a integração ficar frágil, você entregou mais trabalho e menos resultado. **A costura é a nota.**
+> O banco é `snake_case` (`total_in_cents`); o [contrato](../CONTRATO.md) é `camelCase` com os itens dentro da OS (`totalInCents`, `items`). **A resposta da sua API segue o contrato, não a forma da tabela.** Essa tradução é sua.
 
----
+O schema tem algumas constraints que repetem regras do contrato. Elas são rede de segurança, não a sua validação: se uma delas estourar em runtime, virou erro de driver e o usuário leva um `500`. A regra tem que ser checada no seu domínio **antes** de chegar no banco.
 
-## O que construir
+Para recomeçar do zero: `docker compose down -v && docker compose up -d`. Se a porta `5432` já estiver ocupada na sua máquina, troque o lado de fora no compose (`"5434:5432"`) e ajuste a URL.
 
-### API (`api/`) — mínimo
+### Passo 2 — Construa a API (`app/api/`)
 
 | Método | Rota | O que faz |
 |---|---|---|
-| `GET` | `/service-orders` | Lista com paginação, filtro por `status` e por `search` |
+| `GET` | `/service-orders` | Lista com paginação, filtro por `status` e busca por `search` |
 | `GET` | `/service-orders/:id` | Detalhe, com cliente e técnico resolvidos |
 | `POST` | `/service-orders` | Cria (nasce em `draft`) |
-| `PATCH` | `/service-orders/:id/status` | Executa uma transição |
+| `PATCH` | `/service-orders/:id/status` | Executa uma transição de status |
 | `POST` | `/service-orders/:id/items` | Adiciona item e recalcula o total |
 | `GET` | `/customers` | Lista clientes |
 | `GET` | `/technicians` | Lista técnicos |
 
-Não tem `PATCH` genérico, nem remoção de item, nem `summary`, nem ordenação — de propósito. Se sobrar tempo, isso é [bônus](#bônus).
+É só isso. Não tem `PATCH` genérico, remoção de item nem ordenação — de propósito.
 
-**Regras de negócio:** implemente `R1`–`R9` do [contrato](../mocks/README.md#regras-de-negócio). Escopo de endpoint foi cortado; regra de negócio não.
+**As regras de negócio `R1`–`R9` do [contrato](../CONTRATO.md#regras-de-negócio), sim, todas.** Escopo de endpoint foi cortado; regra de negócio não. Regra violada é `409` (ou `422`), com um corpo padronizado que diga o que aconteceu — nunca `500`, nunca `400` com "Bad Request".
 
-**Swagger** em `/docs`, com schemas, exemplos e os códigos de erro.
+**Swagger em `/docs`**, o suficiente para alguém montar uma requisição válida sem perguntar nada para você.
 
-**Seed** a partir dos arquivos de [`mocks/`](../mocks), com os 20 registros e os IDs originais. Persistência livre.
-
-### Web (`web/`) — mínimo
+### Passo 3 — Construa o web (`app/web/`)
 
 | Tela | O que tem |
 |---|---|
-| `/service-orders` | Listagem com busca, filtro por status e paginação. Filtro na URL. |
-| `/service-orders/[id]` | Detalhe com itens e total, ações de transição e de adicionar item |
+| `/service-orders` | Lista com busca, filtro por status e paginação — **com o filtro na URL**, sobrevivendo a reload |
+| `/service-orders/[id]` | Detalhe com itens e total, ações de mudar status e adicionar item |
 | `/service-orders/new` | Criação de OS |
 
-Loading, vazio e erro tratados. Navegação por teclado funcionando, `<label>` nos inputs, foco visível. Funciona em 375px.
+Sem edição de campo, sem remoção de item, sem filtro por técnico ou prioridade. Mesmo motivo.
 
-Não tem edição de campos, não tem remoção de item, não tem filtro por técnico nem por prioridade. Mesmo motivo.
+Toda tela que carrega dado trata **carregando, vazio e erro**. `<label>` nos inputs, foco visível, navegação por teclado funcionando, e funciona em 375px.
 
----
+### Passo 4 — Ligue as duas pontas
 
-## A parte que importa: a integração
+**Como você liga é escolha sua.** Cliente HTTP à mão, `fetch` numa camada de dados, Server Components chamando a API, a biblioteca que você preferir. Não existe resposta certa aqui — existe a sua, explicada no README.
 
-Aqui está a diferença deste desafio para os outros dois.
+O que precisa ser verdade no fim:
 
-### 1. O contrato é compartilhado, não duplicado
+1. **O web só tem um caminho para falar com a API.** Trocar a URL base ou tratar um erro novo se resolve em um lugar, não em oito componentes.
+2. **Erro de negócio chega ao usuário como texto útil.** Mande uma OS `done` de volta para `in_progress` pela interface: a regra `R1` é violada no domínio, a API responde `409` com corpo padronizado, o front reconhece que é erro de negócio (e não falha de rede) e a tela mostra algo como *"Não é possível mudar de 'concluída' para 'em andamento'"*. O que não vale: `500`, toast com "Erro", `[object Object]`, mensagem em inglês crua do servidor, ou a tela fingir que deu certo.
+3. **API fora do ar e resposta lenta também são casos.** Derrube a API com o web aberto. A tela precisa dizer alguma coisa.
 
-Os tipos da API não podem ser redigitados à mão no web. Se um campo mudar no backend, o frontend precisa quebrar no `tsc` — não em produção.
+Este passo é o que separa este desafio dos outros dois. Se as duas pontas ficarem bonitas e a costura frágil, você entregou mais trabalho e menos resultado.
 
-Como você resolve é escolha sua, e é **a decisão mais importante do desafio**: pacote compartilhado no monorepo, geração de tipos a partir do OpenAPI, schemas Zod compartilhados, outra coisa. Explique no README **por que essa e não as outras** — com os contras.
+### Passo 5 — Teste
 
-Redigitar as interfaces nos dois lados é uma resposta. É a resposta que a gente vai perguntar sobre.
+**API, com Vitest** (o Nest vem com Jest; trocar faz parte do desafio):
 
-### 2. Erro de negócio chega no usuário como texto útil
-
-Isto é o que o desafio realmente testa. Peça uma transição inválida pela interface — por exemplo, mandar uma OS `done` de volta para `in_progress`.
-
-O caminho completo precisa funcionar:
-
-```
-regra R1 violada no domínio
-  → erro tipado, não string solta
-  → 409 com corpo padronizado
-  → cliente HTTP reconhece que é erro de negócio, não falha de rede
-  → a tela mostra "Não é possível mudar de 'concluída' para 'em andamento'"
-```
-
-O que **não** pode acontecer: `500`, toast com "Erro", `[object Object]`, mensagem em inglês vinda crua do servidor, ou a interface fingir que deu certo.
-
-Trate também os dois casos que sempre esquecem: **API fora do ar** e **resposta lenta**. A tela precisa dizer algo em ambos.
-
-### 3. Sobe com um comando
-
-Alguém clona o seu fork e precisa ter as duas pontas rodando seguindo o README. Um comando na raiz que sobe API e web, ou dois comandos documentados em ordem clara. Portas fixas e documentadas.
-
-Se depende de Docker, o `docker-compose.yml` está commitado e funciona.
-
----
-
-## Testes
-
-### API — Vitest
-
-> [!NOTE]
-> O NestJS vem com Jest. A troca para Vitest é parte do desafio.
-
-- [ ] Uma transição inválida testada para cada status
+- [ ] Uma transição inválida para cada status
 - [ ] Recalculo do total ao adicionar item
 - [ ] Paginação e filtro por status, incluindo página vazia
-- [ ] Um teste de integração subindo a aplicação
+- [ ] Um teste subindo a aplicação de verdade
 
-### Web — Playwright
+**Web, com Playwright:**
 
 - [ ] Filtrar, recarregar a página e ver o mesmo estado
-- [ ] Criar uma OS e encontrá-la na listagem
-- [ ] Executar uma transição válida e ver a tela atualizar
+- [ ] Criar uma OS e encontrá-la na lista
+- [ ] Fazer uma transição válida e ver a tela atualizar
 - [ ] **Tentar uma transição inválida e ver a mensagem de negócio na tela** — este é o teste central do desafio
-- [ ] Adicionar item e ver o total mudar
 
-**Pelo menos um teste de Playwright roda contra a API de verdade**, não contra mock. Documente no README como subir o ambiente de teste. Se você mockar as outras chamadas para ganhar velocidade, tudo bem — diga quais e por quê.
+Pelo menos um teste de Playwright roda contra a API de verdade, não contra mock. Mockar o resto para ganhar velocidade é aceitável — diga quais e por quê.
+
+Se quiser um banco separado para os testes não sujarem o de desenvolvimento, o compose tem um serviço `db-test`: `docker compose --profile test up -d` sobe na porta `5433`, com os mesmos 34 registros e dado em memória (some junto com o container). Usar é opcional — transação por teste ou `truncate` no `beforeEach` também resolvem. Só diga no README qual caminho você escolheu.
+
+### Passo 6 — Escreva o README e abra o PR
+
+O `app/README.md` é o que a gente lê primeiro:
+
+- como subir tudo, na ordem: banco, API, web. Portas fixas e documentadas.
+- o que fazer enquanto o banco ainda está subindo (a API precisa esperar o `healthy`)
+- as decisões que você quis justificar, com os contras — no [formato das regras gerais](../README.md#bibliotecas)
+- o que você cortou, se cortou, e por quê
 
 ---
 
-## Critérios de aceite
+## Checklist de entrega
 
-- [ ] As duas pontas sobem seguindo só o seu README
-- [ ] Swagger em `/docs` com schemas, exemplos e códigos de erro
-- [ ] Os 20 mocks carregados, com os IDs originais
+- [ ] Banco, API e web sobem seguindo só o seu README
+- [ ] A API lê e escreve no Postgres do `infra/`, e as 20 OS aparecem com os IDs originais
 - [ ] Regras `R1`–`R9` implementadas e testadas
-- [ ] Tipos compartilhados entre API e web, sem redigitação manual
-- [ ] Erro de negócio chega ao usuário como mensagem em português e acionável
+- [ ] Swagger em `/docs`
+- [ ] O web consome a sua API, com um caminho único de acesso a dados
+- [ ] Erro de negócio chega ao usuário em português e acionável
 - [ ] API fora do ar tratada na interface
 - [ ] Filtro e busca na URL, sobrevivendo a reload
-- [ ] Loading, vazio e erro tratados
+- [ ] Carregando, vazio e erro tratados
 - [ ] Funciona em 375px
-- [ ] Decisões justificadas no README do projeto
 - [ ] Vitest e Playwright passando
+- [ ] Decisões justificadas no `app/README.md`
 
 ---
 
 ## Fora do escopo
 
-Não faça, não vale ponto: autenticação, upload, e-mail, WebSocket, GraphQL, tema escuro, i18n, gráficos, deploy, CI, migrations versionadas, multi-tenancy.
+Não faça, não vale ponto: autenticação, upload, e-mail, WebSocket, GraphQL, tema escuro, i18n, gráficos, deploy, CI, multi-tenancy.
+
+E não precisa: migration, seed, containerizar a API e o web, nem instalar Postgres fora do Docker.
 
 ---
 
@@ -147,32 +164,25 @@ Não faça, não vale ponto: autenticação, upload, e-mail, WebSocket, GraphQL,
 
 Só depois que tudo acima estiver pronto. **Um bônus não compensa um obrigatório faltando.**
 
-- Os endpoints e telas que foram cortados do escopo mínimo
-- Atualização otimista na transição de status, com rollback visível quando a API recusa
-- Um teste que prova que a mensagem de erro do backend é a mesma que aparece na tela, sem string duplicada
-- `docker compose up` subindo as duas pontas e os testes rodando contra isso
+- Os endpoints e as telas que ficaram fora do escopo mínimo
+- O tipo do contrato definido em um lugar só — pacote compartilhado, geração a partir do Swagger, o que você preferir — em vez de redigitado nas duas pontas
+- Atualização otimista na mudança de status, com rollback visível quando a API recusa
+- API e web também no compose, subindo junto do banco com um comando
 
 ---
 
 ## Estrutura esperada
 
-Seu projeto vive dentro de `app/`. Monorepo com workspaces ou duas pastas irmãs — sua escolha, com justificativa no README.
-
 ```
-challenge-fullstack-003/
-├── README.md              ← este enunciado, não apague
-└── app/
-    ├── README.md          ← o SEU: visão geral, como subir as duas pontas, decisões
-    ├── api/
-    │   ├── src/
-    │   └── vitest.config.ts
-    ├── web/
-    │   ├── src/
-    │   └── e2e/
-    └── (shared/, packages/, docker-compose.yml… conforme a sua escolha)
+repo/
+├── CONTRATO.md            ← o domínio e as regras
+├── infra/                 ← a gente dá pronto: o banco
+└── challenge-fullstack-003/
+    ├── README.md          ← este enunciado, não apague
+    └── app/               ← seu projeto
+        ├── README.md      ← o SEU: como subir, decisões, suposições
+        ├── api/
+        └── web/
 ```
 
-O `app/README.md` é o ponto de entrada: alguém que abre o seu PR lê esse arquivo primeiro. READMEs adicionais em `api/` e `web/` são bem-vindos, mas a visão geral e as justificativas moram na raiz do projeto.
-
-> [!TIP]
-> Monorepo com workspaces é uma decisão de ferramenta como qualquer outra, com custo próprio. Se você acha que ela merece justificativa, justifique.
+Monorepo com workspaces ou duas pastas irmãs dentro de `app/` — sua escolha, com uma linha de justificativa. O `infra/` fica na raiz porque não é seu código, é o ambiente, e é o mesmo banco do desafio de backend: não copie para dentro da sua pasta.

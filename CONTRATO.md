@@ -1,15 +1,17 @@
-# Mocks — contrato de dados
+# Contrato de dados
 
-Esta pasta é o **contrato compartilhado pelos três desafios**. Não importa se você está fazendo o desafio de backend, de frontend ou o fullstack: os dados são estes.
+Este arquivo é o **contrato compartilhado pelos três desafios**. Não importa qual você está fazendo: as entidades, os valores possíveis, o ciclo de vida da OS e as regras de negócio são estes.
 
-| Arquivo | Registros | O que é |
-|---|---|---|
-| [`customers.json`](./customers.json) | 8 | Clientes |
-| [`technicians.json`](./technicians.json) | 6 | Técnicos |
-| [`service-orders.json`](./service-orders.json) | 20 | Ordens de serviço |
+São 34 registros: 8 clientes, 6 técnicos e 20 ordens de serviço. **Onde eles moram depende do seu desafio:**
+
+| Desafio | De onde vêm os dados |
+|---|---|
+| [`challenge-backend-001`](./challenge-backend-001) | Do Postgres em [`infra/`](./infra), que já sobe com tudo dentro |
+| [`challenge-frontend-002`](./challenge-frontend-002) | Dos JSON em [`challenge-frontend-002/mocks/`](./challenge-frontend-002/mocks) |
+| [`challenge-fullstack-003`](./challenge-fullstack-003) | Do Postgres em [`infra/`](./infra), que já sobe com tudo dentro |
 
 > [!IMPORTANT]
-> **Não edite estes arquivos.** Se o seu desafio precisa de mais dados, gere-os no seu seed — mas os 20 registros originais precisam continuar existindo com os mesmos IDs. Os critérios de aceite fazem referência a eles.
+> **Não edite os mocks nem o seed.** Se o seu desafio precisa de mais dados, crie-os pela própria aplicação — mas os 34 registros originais precisam continuar existindo com os mesmos IDs. Os critérios de aceite fazem referência a eles.
 
 ---
 
@@ -76,11 +78,13 @@ Especialidades possíveis: `electrical` · `hydraulic` · `refrigeration` · `ne
 }
 ```
 
-### Duas coisas que costumam passar batido
+### Três coisas que costumam passar batido
 
 **Dinheiro é inteiro, em centavos.** `48000` são R$ 480,00. Nada de `float` para valor monetário — a formatação para o usuário é responsabilidade da camada de apresentação.
 
 **Datas são ISO 8601 com offset `-03:00`.** Não são UTC. Se você tratar como UTC vai exibir tudo três horas adiantado.
+
+**O item não tem `id` aqui** porque a identidade dele é interna — no banco, `service_order_items` tem um `id` próprio. Se o seu desafio precisa endereçar um item específico (remover, por exemplo), exponha esse `id` no item que a sua API devolve. Ele é do servidor: o cliente nunca envia.
 
 ### Invariante do total
 
@@ -130,13 +134,13 @@ Estas regras existem para dar o que testar. Quem implementar backend precisa cob
 | R9 | `quantity` ≥ 1 e `unitPriceInCents` ≥ 0, ambos inteiros. |
 
 > [!NOTE]
-> Os 20 registros de `service-orders.json` respeitam todas essas regras. Se o seu seed quebrar alguma, o bug é do seed.
+> As 20 OS iniciais respeitam todas essas regras — no backend e no fullstack, o seed confere isso na própria subida do banco. Se algo divergir, o bug é nosso: abra uma issue.
 
 ---
 
 ## Distribuição dos dados
 
-Os 20 registros foram montados para você não precisar inventar cenário de teste:
+As 20 OS foram montadas para você não precisar inventar cenário de teste:
 
 | Status | Quantidade |
 |---|---|
@@ -153,10 +157,10 @@ Também tem, de propósito: OS sem técnico, OS sem itens, OS sem agendamento, O
 
 ## Como consumir
 
-Fica a seu critério:
+- **Backend e fullstack** — `cd infra && docker compose up -d`. O banco sobe com o schema e os 34 registros já dentro; a sua API lê e escreve nele. No fullstack, o web consome a sua API — nunca os arquivos.
+- **Frontend** — os JSON de [`challenge-frontend-002/mocks/`](./challenge-frontend-002/mocks), do jeito que você preferir: Route Handler do Next servindo como se fosse uma API, MSW interceptando, Server Component lendo direto.
 
-- **Backend** — importar os JSON num seed e popular a persistência que você escolher
-- **Frontend** — importar direto, servir via Route Handler do Next, ou interceptar com MSW
-- **Fullstack** — seed na API; o web consome a API, não os arquivos
+O que **não** vale em nenhum dos três: copiar dado para dentro de componente ou de service. Leia da origem.
 
-O que **não** vale: copiar os dados para dentro do componente ou do service. Leia dos arquivos.
+> [!NOTE]
+> No banco os nomes são `snake_case` (`total_in_cents`) e os itens ficam em tabela separada. **A resposta da sua API segue o formato deste contrato**, `camelCase` e com `items` dentro da OS — a tradução é sua.

@@ -16,8 +16,9 @@
   O campo mais importante do PR — vale para o desafio como vale no dia a dia.
 
   Não descreva o que você fez (o diff já mostra). Descreva as decisões:
-  por que essa arquitetura, por que essa forma de persistir, por que esse
-  jeito de isolar a camada de dados. E o que você trocaria se tivesse mais tempo.
+  por que essa arquitetura, por que esse jeito de guardar e de buscar os dados,
+  por que essa forma de isolar a camada de dados (e, no fullstack, de ligar as
+  duas pontas). E o que você trocaria se tivesse mais tempo.
 -->
 
 ## Escolhas que eu quis justificar

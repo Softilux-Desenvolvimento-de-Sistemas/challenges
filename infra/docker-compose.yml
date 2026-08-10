@@ -1,0 +1,107 @@
+# =============================================================================
+# Desafios Softilux — banco de dados
+#
+# Usado pelo challenge-backend-001 e pelo challenge-fullstack-003.
+#
+# Sobe um Postgres já com o schema e os 20 registros do contrato dentro. Você não
+# precisa escrever seed nem migration: os arquivos de ./initdb rodam sozinhos na
+# primeira subida.
+#
+#   docker compose up -d          # sobe o banco (rode a partir de infra/)
+#   docker compose ps             # confere que está healthy
+#   docker compose logs -f db     # acompanha a subida / vê erro de seed
+#   docker compose down           # para, PRESERVANDO os dados
+#   docker compose down -v        # apaga o volume: a próxima subida roda o initdb de novo
+#
+# Nunca configurou Docker nesta máquina? Siga o handbook antes:
+# https://github.com/Softilux-Desenvolvimento-de-Sistemas/.github/blob/main/devs/onboarding/dev-environment.md
+#
+# Este arquivo é ponto de partida, não intocável. Mexeu? Explique no README.
+# =============================================================================
+
+# Prefixo dos containers, da rede e do volume. Fixo para não depender do nome da
+# pasta em que você clonou o fork.
+name: softilux-challenges
+
+services:
+  # ---------------------------------------------------------------------------
+  # Banco de desenvolvimento — é com este que a sua API conversa.
+  #
+  #   DATABASE_URL=postgresql://softilux:softilux@localhost:5432/service_orders
+  # ---------------------------------------------------------------------------
+  db:
+    # Versão pinada de propósito: `postgres:latest` faz o ambiente mudar embaixo
+    # de você entre um clone e outro. Alpine só para a imagem ser menor.
+    image: postgres:17-alpine
+    container_name: softilux-challenge-db
+    restart: unless-stopped
+    environment:
+      # Credenciais de desenvolvimento local. Estão no repositório porque não
+      # protegem nada — este banco só existe na sua máquina. Se você fosse
+      # subir isso em qualquer outro lugar, elas sairiam daqui para um .env.
+      POSTGRES_USER: softilux
+      POSTGRES_PASSWORD: softilux
+      POSTGRES_DB: service_orders
+      # O container roda em UTC. As datas dos mocks têm offset -03:00 e o
+      # Postgres normaliza `timestamptz` para UTC ao gravar — converter para
+      # exibição é responsabilidade da apresentação, não do banco.
+      TZ: UTC
+    ports:
+      # host:container. Se você já tem um Postgres ocupando a 5432, troque só o
+      # lado de fora (ex.: "5434:5432" — a 5433 é do db-test abaixo) e ajuste a
+      # sua DATABASE_URL. O erro nesse caso é claro: "port is already allocated".
+      - "5432:5432"
+    volumes:
+      # Tudo que estiver aqui roda em ordem alfabética na PRIMEIRA subida, e
+      # somente nela — o gatilho é o diretório de dados estar vazio. Montado
+      # como :ro para deixar claro que o container não escreve nesses arquivos.
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      # Volume nomeado: o dado sobrevive a `down` e a reinício da máquina.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Sem isto, `docker compose up -d` volta assim que o processo inicia — e a
+      # sua API tenta conectar antes de o seed terminar. Com isto, você (e o seu
+      # script de start) pode esperar pelo estado healthy.
+      test: ["CMD-SHELL", "pg_isready -U softilux -d service_orders"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # Banco de teste — opcional, e a razão de ele existir é não deixar o Playwright
+  # e os testes de integração sujarem o banco em que você está desenvolvendo.
+  #
+  #   docker compose --profile test up -d
+  #   DATABASE_URL=postgresql://softilux:softilux@localhost:5433/service_orders_test
+  #
+  # Está em um profile, então não sobe no `up` normal. Se você preferir resolver
+  # isolamento de outra forma — transação por teste, truncate no beforeEach,
+  # schema por worker — resolva e escreva no README qual caminho escolheu.
+  # ---------------------------------------------------------------------------
+  db-test:
+    profiles: [test]
+    image: postgres:17-alpine
+    container_name: softilux-challenge-db-test
+    environment:
+      POSTGRES_USER: softilux
+      POSTGRES_PASSWORD: softilux
+      POSTGRES_DB: service_orders_test
+      TZ: UTC
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    # Dados em memória, sem volume nomeado: é mais rápido e some junto com o
+    # container, então todo `up` deste serviço começa com os 20 mocks limpos.
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U softilux -d service_orders_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata:
