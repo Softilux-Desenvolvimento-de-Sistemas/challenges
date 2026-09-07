@@ -1,0 +1,44 @@
+[
+  {
+    "id": "tec_01",
+    "name": "Aline Ferraz",
+    "email": "aline.ferraz@softilux-demo.com.br",
+    "specialties": ["electrical", "automation"],
+    "active": true
+  },
+  {
+    "id": "tec_02",
+    "name": "Bruno Tanaka",
+    "email": "bruno.tanaka@softilux-demo.com.br",
+    "specialties": ["hydraulic"],
+    "active": true
+  },
+  {
+    "id": "tec_03",
+    "name": "Camila Rezende",
+    "email": "camila.rezende@softilux-demo.com.br",
+    "specialties": ["refrigeration", "electrical"],
+    "active": true
+  },
+  {
+    "id": "tec_04",
+    "name": "Diego Moura",
+    "email": "diego.moura@softilux-demo.com.br",
+    "specialties": ["network", "electrical"],
+    "active": true
+  },
+  {
+    "id": "tec_05",
+    "name": "Eduarda Lins",
+    "email": "eduarda.lins@softilux-demo.com.br",
+    "specialties": ["automation", "network"],
+    "active": true
+  },
+  {
+    "id": "tec_06",
+    "name": "Fábio Antunes",
+    "email": "fabio.antunes@softilux-demo.com.br",
+    "specialties": ["hydraulic", "refrigeration"],
+    "active": false
+  }
+]
