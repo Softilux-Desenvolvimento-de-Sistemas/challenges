@@ -1,0 +1,19 @@
+POST http://localhost:3000/service-orders/os_0021/items
+Content-Type: application/json
+
+{
+  "description": "Substituição de válvula hidráulica",
+  "quantity": 2,
+  "unitPriceInCents": 15000
+}
+
+###
+
+POST http://localhost:3000/service-orders/os_0002/items
+Content-Type: application/json
+
+{
+  "description": "Teste em OS já concluída",
+  "quantity": 1,
+  "unitPriceInCents": 5000
+}
