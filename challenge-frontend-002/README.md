@@ -1,9 +1,9 @@
 # challenge-frontend-002 — Painel de Ordens de Serviço
 
-[![Regras gerais](https://img.shields.io/badge/📋_Regras_gerais-555?style=flat-square)](../README.md)
+[![Regras gerais](https://img.shields.io/badge/📋_Regras_gerais-555?style=flat-square)](../docs/como-funciona.md)
 [![Contrato de dados](https://img.shields.io/badge/🗂_Contrato_de_dados-555?style=flat-square)](../CONTRATO.md)
 
-> Leia primeiro as [regras gerais](../README.md) e o [contrato de dados](../CONTRATO.md). Aqui está só o que é específico deste desafio.
+> Leia primeiro as [regras gerais](../docs/como-funciona.md) e o [contrato de dados](../CONTRATO.md). Aqui está só o que é específico deste desafio.
 
 **Foco:** Next.js · Consumo dos mocks · Testes E2E com Playwright
 **Stack obrigatória:** Next.js (App Router) · TypeScript `strict` · Tailwind CSS
@@ -99,7 +99,7 @@ Teste que só verifica se um texto existe na página não prova nada. **Teste a 
 
 ### Passo 7 — Escreva o README e abra o PR
 
-O `web/README.md` explica como rodar do zero, as decisões que você quis justificar (com os contras, no [formato das regras gerais](../README.md#bibliotecas)), as suposições que tomou e o que cortou.
+O `web/README.md` explica como rodar do zero, as decisões que você quis justificar (com os contras, no [formato das regras gerais](../docs/como-funciona.md#bibliotecas)), as suposições que tomou e o que cortou.
 
 ---
 

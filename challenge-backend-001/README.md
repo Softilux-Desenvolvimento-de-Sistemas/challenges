@@ -1,10 +1,10 @@
 # challenge-backend-001 — API de Ordens de Serviço
 
-[![Regras gerais](https://img.shields.io/badge/📋_Regras_gerais-555?style=flat-square)](../README.md)
+[![Regras gerais](https://img.shields.io/badge/📋_Regras_gerais-555?style=flat-square)](../docs/como-funciona.md)
 [![Contrato de dados](https://img.shields.io/badge/🗂_Contrato_de_dados-555?style=flat-square)](../CONTRATO.md)
 [![Ambiente de desenvolvimento](https://img.shields.io/badge/🐳_Ambiente_e_Docker-555?style=flat-square)](https://github.com/Softilux-Desenvolvimento-de-Sistemas/.github/blob/main/devs/onboarding/dev-environment.md)
 
-> Leia primeiro as [regras gerais](../README.md) e o [contrato de dados](../CONTRATO.md). Aqui está só o que é específico deste desafio.
+> Leia primeiro as [regras gerais](../docs/como-funciona.md) e o [contrato de dados](../CONTRATO.md). Aqui está só o que é específico deste desafio.
 
 **Foco:** API REST · Swagger · Testes com Vitest
 **Stack obrigatória:** NestJS · TypeScript `strict` · Postgres no Docker
@@ -127,7 +127,7 @@ Se quiser um banco separado para os testes não sujarem o de desenvolvimento, o 
 
 ### Passo 6 — Escreva o README e abra o PR
 
-O `api/README.md` explica como subir do zero, as decisões que você quis justificar (com os contras, no [formato das regras gerais](../README.md#bibliotecas)), as suposições que você tomou e o que cortou.
+O `api/README.md` explica como subir do zero, as decisões que você quis justificar (com os contras, no [formato das regras gerais](../docs/como-funciona.md#bibliotecas)), as suposições que você tomou e o que cortou.
 
 ---
 
