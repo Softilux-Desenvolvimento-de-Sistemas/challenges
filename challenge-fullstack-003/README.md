@@ -1,10 +1,10 @@
 # challenge-fullstack-003 — Ordens de Serviço ponta a ponta
 
-[![Regras gerais](https://img.shields.io/badge/📋_Regras_gerais-555?style=flat-square)](../README.md)
+[![Regras gerais](https://img.shields.io/badge/📋_Regras_gerais-555?style=flat-square)](../docs/como-funciona.md)
 [![Contrato de dados](https://img.shields.io/badge/🗂_Contrato_de_dados-555?style=flat-square)](../CONTRATO.md)
 [![Ambiente de desenvolvimento](https://img.shields.io/badge/🐳_Ambiente_e_Docker-555?style=flat-square)](https://github.com/Softilux-Desenvolvimento-de-Sistemas/.github/blob/main/devs/onboarding/dev-environment.md)
 
-> Leia primeiro as [regras gerais](../README.md) e o [contrato de dados](../CONTRATO.md). Aqui está só o que é específico deste desafio.
+> Leia primeiro as [regras gerais](../docs/como-funciona.md) e o [contrato de dados](../CONTRATO.md). Aqui está só o que é específico deste desafio.
 
 **Foco:** uma API, um front e os dois conversando
 **Stack obrigatória:** NestJS · Next.js (App Router) · TypeScript `strict` · Tailwind · Postgres no Docker
@@ -130,7 +130,7 @@ O `app/README.md` é o que a gente lê primeiro:
 
 - como subir tudo, na ordem: banco, API, web. Portas fixas e documentadas.
 - o que fazer enquanto o banco ainda está subindo (a API precisa esperar o `healthy`)
-- as decisões que você quis justificar, com os contras — no [formato das regras gerais](../README.md#bibliotecas)
+- as decisões que você quis justificar, com os contras — no [formato das regras gerais](../docs/como-funciona.md#bibliotecas)
 - o que você cortou, se cortou, e por quê
 
 ---
